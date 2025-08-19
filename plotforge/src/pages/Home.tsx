@@ -24,12 +24,17 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null)
   const [analysis, setAnalysis] = useState<z.infer<typeof AnalysisSchema> | null>(null)
   const [pulse, setPulse] = useState<Array<{ x: number; y: number; color: string }>>([])
+  const [hasAccess, setHasAccess] = useState(false)
 
   useEffect(() => {
     setCharCount(storyText.length)
   }, [storyText])
 
   const priceLabel = useMemo(() => ({ regular: '$30', launch: '$19 Launch Special — 37% Off' }), [])
+
+  useEffect(() => {
+    setHasAccess(localStorage.getItem('plotforge_paid') === '1')
+  }, [])
 
   async function handleAnalyze() {
     setError(null)
@@ -71,7 +76,7 @@ export default function Home() {
           </div>
           <div>
             <div className="text-2xl font-bold tracking-wide">PlotForge</div>
-            <div className="text-xs text-silver/70">Diagnose your story's health</div>
+            <div className="text-xs text-[#e2e8f0]/70">Diagnose your story's health</div>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -85,53 +90,54 @@ export default function Home() {
         <section className="pf-card p-5 md:p-6">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-lg font-semibold">Story Input</h2>
-            <span className="text-xs text-silver/60">{charCount} characters</span>
+            <span className="text-xs text-[#e2e8f0]/60">{charCount} characters</span>
           </div>
           <textarea
             value={storyText}
             onChange={(e) => setStoryText(e.target.value)}
-            className="w-full h-48 md:h-72 bg-transparent border border-white/15 rounded-lg p-3 text-silver placeholder:text-silver/50 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            className="w-full h-48 md:h-72 bg-transparent border border-white/15 rounded-lg p-3 text-[#e2e8f0] placeholder:text-[#e2e8f0]/50 focus:outline-none focus:ring-2 focus:ring-sky-500"
             placeholder="Enter your messy story ideas here..."
           />
           <div className="mt-3 flex items-center justify-between">
             <StructureSelector value={structure} onChange={setStructure} />
-            <button disabled={isLoading || storyText.trim().length === 0} onClick={handleAnalyze} className="pf-btn-primary disabled:opacity-50">
+            <button disabled={!hasAccess || isLoading || storyText.trim().length === 0} onClick={handleAnalyze} className="pf-btn-primary disabled:opacity-50">
               {isLoading ? 'Analyzing…' : 'Take the Pulse'}
             </button>
           </div>
+          {!hasAccess && <div className="mt-3 text-sm text-[#e2e8f0]/70">Please purchase to unlock analysis.</div>}
           {error && <div className="mt-3 text-sm text-red-300">{error}</div>}
         </section>
 
         <section className="pf-card p-5 md:p-6">
           <h2 className="text-lg font-semibold mb-3">Story Pulse</h2>
           <HeartbeatChart data={pulse} />
-          <div className="text-xs text-silver/70 mt-2 grid grid-cols-4 gap-2">
-            <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-pulseBlue" />Blue = Slow</div>
-            <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-pulseGreen" />Green = Good</div>
-            <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-pulseYellow" />Yellow = Intense</div>
-            <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-pulseRed" />Red = Climax</div>
+          <div className="text-xs text-[#e2e8f0]/70 mt-2 grid grid-cols-4 gap-2">
+            <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#3b82f6]" />Blue = Slow</div>
+            <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#10b981]" />Green = Good</div>
+            <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#f59e0b]" />Yellow = Intense</div>
+            <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#ef4444]" />Red = Climax</div>
           </div>
         </section>
 
         <section className="pf-card p-5 md:p-6 md:col-span-2">
           <h2 className="text-lg font-semibold mb-4">Analysis</h2>
-          {!analysis && <div className="text-silver/70">Pay to unlock AI analysis.</div>}
+          {!analysis && <div className="text-[#e2e8f0]/70">Pay to unlock AI analysis.</div>}
           {analysis && (
             <div className="grid md:grid-cols-3 gap-4 text-sm">
               <div>
                 <h3 className="font-semibold mb-2">Characters</h3>
                 <ul className="space-y-1">
                   {analysis.characters.map((c, i) => (
-                    <li key={i} className="text-silver/80">{c.name}{c.role ? ` — ${c.role}` : ''}</li>
+                    <li key={i} className="text-[#e2e8f0]/80">{c.name}{c.role ? ` — ${c.role}` : ''}</li>
                   ))}
                 </ul>
               </div>
               <div>
                 <h3 className="font-semibold mb-2">Conflicts & Genre</h3>
-                <div className="text-silver/80">Genre: {analysis.genre || '—'}</div>
+                <div className="text-[#e2e8f0]/80">Genre: {analysis.genre || '—'}</div>
                 <ul className="mt-2 space-y-1">
                   {analysis.conflicts.map((c, i) => (
-                    <li key={i} className="text-silver/80">{c}</li>
+                    <li key={i} className="text-[#e2e8f0]/80">{c}</li>
                   ))}
                 </ul>
               </div>
@@ -139,7 +145,7 @@ export default function Home() {
                 <h3 className="font-semibold mb-2">Themes</h3>
                 <ul className="space-y-1">
                   {analysis.themes.map((t, i) => (
-                    <li key={i} className="text-silver/80">{t}</li>
+                    <li key={i} className="text-[#e2e8f0]/80">{t}</li>
                   ))}
                 </ul>
               </div>
@@ -196,7 +202,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="max-w-6xl mx-auto px-4 pb-8 text-xs text-silver/60">
+      <footer className="max-w-6xl mx-auto px-4 pb-8 text-xs text-[#e2e8f0]/60">
         <div className="flex items-center justify-between">
           <div>© {new Date().getFullYear()} PlotForge</div>
           <div className="flex items-center gap-4">

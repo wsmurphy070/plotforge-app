@@ -16,8 +16,9 @@ export function WritingCoach({ locked, context }: { locked: boolean; context: an
 
   async function send() {
     if (!input.trim()) return
-    const next = [...messages, { role: 'user', content: input }]
-    setMessages(next)
+    const userMsg: Message = { role: 'user', content: input }
+    const next: Message[] = [...messages, userMsg]
+    setMessages(next as Message[])
     setInput('')
     setIsLoading(true)
     try {
@@ -28,9 +29,11 @@ export function WritingCoach({ locked, context }: { locked: boolean; context: an
       })
       if (!res.ok) throw new Error('Coach request failed')
       const data = await res.json()
-      setMessages([...next, { role: 'assistant', content: data.reply }])
+      const assistantMsg: Message = { role: 'assistant', content: data.reply }
+      setMessages([...(next as Message[]), assistantMsg])
     } catch (e: any) {
-      setMessages([...next, { role: 'assistant', content: 'Sorry, I had trouble responding.' }])
+      const assistantMsg: Message = { role: 'assistant', content: 'Sorry, I had trouble responding.' }
+      setMessages([...(next as Message[]), assistantMsg])
     } finally {
       setIsLoading(false)
     }
@@ -44,7 +47,7 @@ export function WritingCoach({ locked, context }: { locked: boolean; context: an
       </div>
       <div className="h-64 overflow-y-auto bg-[#081327] border border-white/10 rounded-lg p-3 space-y-3">
         {messages.map((m, i) => (
-          <div key={i} className={m.role === 'assistant' ? 'text-silver' : 'text-silver/80 text-right'}>
+          <div key={i} className={m.role === 'assistant' ? 'text-[#e2e8f0]' : 'text-[#e2e8f0]/80 text-right'}>
             <div className="inline-block max-w-[85%] px-3 py-2 rounded-lg" style={{ background: m.role === 'assistant' ? 'rgba(255,255,255,0.05)' : 'rgba(59,130,246,0.2)' }}>
               {m.content}
             </div>

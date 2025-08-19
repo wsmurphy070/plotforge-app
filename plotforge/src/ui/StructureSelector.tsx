@@ -14,7 +14,7 @@ const options = [
 export function StructureSelector({ value, onChange }: Props) {
   return (
     <div className="flex items-center gap-2">
-      <label className="text-sm text-silver/70">Structure</label>
+      <label className="text-sm text-[#e2e8f0]/70">Structure</label>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
